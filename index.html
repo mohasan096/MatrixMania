@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Calculator · Linear Algebra</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #0a0e17;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body {
+    padding: 20px 16px 60px;
+    background:
+      radial-gradient(circle at 15% 5%, #16243a 0%, #0a0e17 55%),
+      radial-gradient(circle at 85% 95%, #1a1530 0%, transparent 55%);
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 22px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #7dd3fc, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: #64748b;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .matrices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 800px) {
+    .matrices { grid-template-columns: 1fr; }
+  }
+
+  .matrix-card {
+    background: linear-gradient(180deg, #131a28, #0d1220);
+    border: 1px solid #1e2b3e;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .matrix-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .matrix-label {
+    font-size: 20px;
+    font-weight: 800;
+    color: #7dd3fc;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .matrix-label .badge-m {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #0e1725;
+    border: 1px solid #24364c;
+    color: #64748b;
+    letter-spacing: 0.05em;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .dim-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .dim-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 8px;
+    background: #0a1220;
+    border: 1px solid #1e2b3e;
+    border-radius: 9px;
+  }
+  .dim-controls button {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    border: 1px solid #24364c;
+    background: #0e1725;
+    color: #8ba7c4;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all 0.12s;
+    line-height: 1;
+  }
+  .dim-controls button:hover:not(:disabled) { border-color: #7dd3fc; color: #7dd3fc; background: #14202e; }
+  .dim-controls button:active:not(:disabled) { transform: scale(0.92); }
+  .dim-controls button:disabled { opacity: 0.3; cursor: not-allowed; }
+  .dim-display {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    color: #d5e3f0;
+    font-size: 14px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .dim-group .sep { color: #4a6478; font-size: 12px; padding: 0 2px; }
+
+  /* Matrix grid input — fixed sizing so cells are visible and clickable */
+  .matrix-grid {
+    display: grid;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .matrix-grid input {
+    width: 58px;
+    height: 44px;
+    background: #0a1220;
+    border: 1px solid #24364c;
+    border-radius: 8px;
+    color: #e2e8f0;
+    padding: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+    caret-color: #7dd3fc;
+  }
+  .matrix-grid input:hover { border-color: #3a5f80; }
+  .matrix-grid input:focus {
+    border-color: #7dd3fc;
+    background: #0e1a2a;
+    box-shadow: 0 0 0 3px #7dd3fc33;
+  }
+  .matrix-grid input::placeholder { color: #2c4258; }
+  .matrix-grid input.error {
+    border-color: #ff7b7b;
+    background: #2c1a1e;
+  }
+  @media (max-width: 480px) {
+    .matrix-grid input { width: 42px; height: 38px; font-size: 12px; }
+  }
+
+  .fill-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #24364c;
+    background: #0e1725;
+    color: #8ba7c4;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .mini-btn:hover { border-color: #7dd3fc; color: #7dd3fc; }
+  .mini-btn.copy { border-color: #6ee7a8; color: #6ee7a8; }
+  .mini-btn.copy:hover { background: #103328; }
+
+  /* Operations */
+  .ops-panel {
+    background: linear-gradient(180deg, #131a28, #0d1220);
+    border: 1px solid #1e2b3e;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.7);
+  }
+  .ops-panel h2 {
+    margin: 0 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .op-btn {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #24364c;
+    background: #0e1725;
+    color: #d5e3f0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .op-btn:hover {
+    border-color: #7dd3fc;
+    background: #14202e;
+    transform: translateY(-1px);
+  }
+  .op-btn .op-icon {
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    font-weight: 900;
+    color: #7dd3fc;
+    min-width: 36px;
+    text-align: center;
+  }
+  .op-btn .op-sub {
+    font-size: 10.5px;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: block;
+    margin-top: 1px;
+  }
+  .op-btn.single-a { border-left: 3px solid #7dd3fc; }
+  .op-btn.both { border-left: 3px solid #a78bfa; }
+
+  /* Result */
+  .result-panel {
+    background: linear-gradient(180deg, #131a28, #0d1220);
+    border: 1px solid #1e2b3e;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.7);
+    min-height: 120px;
+  }
+  .result-panel.has-result {
+    border-color: #2c4258;
+    box-shadow: 0 0 0 1px #6ee7a833, 0 10px 40px -12px rgba(110, 231, 168, 0.15);
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .result-title {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .result-title .title-text { color: #6ee7a8; }
+  .result-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .result-content { overflow-x: auto; padding: 4px 0; }
+  .result-empty {
+    color: #4f6b85;
+    font-size: 13.5px;
+    text-align: center;
+    padding: 30px 10px;
+    font-style: italic;
+  }
+  .result-error {
+    color: #ff7b7b;
+    font-size: 13.5px;
+    padding: 14px;
+    background: #2c1a1e;
+    border: 1px solid #4a2a2e;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+  }
+  .result-scalar { text-align: center; padding: 20px 10px; }
+  .result-scalar .scalar-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: #6ee7a8;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 20px rgba(110, 231, 168, 0.4);
+    word-break: break-all;
+  }
+  .result-scalar .scalar-label {
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .matrix-display {
+    display: inline-block;
+    padding: 8px 4px;
+    position: relative;
+  }
+  .matrix-display::before,
+  .matrix-display::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 10px;
+    border: 2px solid #3a5f80;
+  }
+  .matrix-display::before {
+    left: 0;
+    border-right: none;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+  }
+  .matrix-display::after {
+    right: 0;
+    border-left: none;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+  }
+  .matrix-display table {
+    border-collapse: separate;
+    border-spacing: 6px 4px;
+    margin: 0 12px;
+  }
+  .matrix-display td {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #d5e3f0;
+    text-align: center;
+    padding: 3px 8px;
+    min-width: 40px;
+    border-radius: 5px;
+    background: #0a1220;
+    border: 1px solid #1e2b3e;
+  }
+
+  /* History */
+  .history-panel {
+    background: linear-gradient(180deg, #131a28, #0d1220);
+    border: 1px solid #1e2b3e;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.7);
+  }
+  .history-panel h2 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .history-item {
+    padding: 9px 12px;
+    background: #0e1725;
+    border: 1px solid #1e2b3e;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #8ba7c4;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+    font-family: 'Courier New', monospace;
+  }
+  .history-item:hover { border-color: #7dd3fc; color: #d5e3f0; }
+  .history-item .h-op { color: #7dd3fc; font-weight: 700; }
+  .history-item .h-res { color: #6ee7a8; }
+  .history-empty {
+    color: #4f6b85;
+    font-size: 12.5px;
+    text-align: center;
+    padding: 14px;
+    font-style: italic;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: linear-gradient(180deg, #1a2a40, #12202f);
+    border: 1px solid #2c4258;
+    color: #d5e3f0;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 200;
+    box-shadow: 0 10px 30px -8px rgba(0,0,0,0.8);
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.success { border-color: #6ee7a8; color: #a7f3d0; }
+  #toast.error { border-color: #ff7b7b; color: #fecaca; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #24364c; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a5f80; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Matrix Calculator</h1>
+  <div class="subtitle">Linear Algebra · Determinants · Inverses · Eigenvalues</div>
+</header>
+
+<div class="app">
+
+  <div class="matrices">
+    <div class="matrix-card">
+      <div class="matrix-card-header">
+        <div class="matrix-label">A <span class="badge-m" id="dimA">3×3</span></div>
+        <div class="dim-controls">
+          <div class="dim-group">
+            <button type="button" id="aRowsDec" title="Decrease rows">−</button>
+            <span class="dim-display" id="aRows">3</span>
+            <button type="button" id="aRowsInc" title="Increase rows">+</button>
+            <span class="sep">×</span>
+            <button type="button" id="aColsDec" title="Decrease cols">−</button>
+            <span class="dim-display" id="aCols">3</span>
+            <button type="button" id="aColsInc" title="Increase cols">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="matrix-grid" id="gridA"></div>
+      <div class="fill-actions">
+        <button type="button" class="mini-btn" data-fill="A" data-mode="identity">Identity</button>
+        <button type="button" class="mini-btn" data-fill="A" data-mode="random">Random</button>
+        <button type="button" class="mini-btn" data-fill="A" data-mode="zero">Zeros</button>
+      </div>
+    </div>
+
+    <div class="matrix-card">
+      <div class="matrix-card-header">
+        <div class="matrix-label">B <span class="badge-m" id="dimB">3×3</span></div>
+        <div class="dim-controls">
+          <div class="dim-group">
+            <button type="button" id="bRowsDec" title="Decrease rows">−</button>
+            <span class="dim-display" id="bRows">3</span>
+            <button type="button" id="bRowsInc" title="Increase rows">+</button>
+            <span class="sep">×</span>
+            <button type="button" id="bColsDec" title="Decrease cols">−</button>
+            <span class="dim-display" id="bCols">3</span>
+            <button type="button" id="bColsInc" title="Increase cols">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="matrix-grid" id="gridB"></div>
+      <div class="fill-actions">
+        <button type="button" class="mini-btn" data-fill="B" data-mode="identity">Identity</button>
+        <button type="button" class="mini-btn" data-fill="B" data-mode="random">Random</button>
+        <button type="button" class="mini-btn" data-fill="B" data-mode="zero">Zeros</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ops-panel">
+    <h2>Operations</h2>
+    <div class="ops-grid">
+      <button class="op-btn both" data-op="add">
+        <span class="op-icon">A+B</span>
+        <div>Add<span class="op-sub">Same size</span></div>
+      </button>
+      <button class="op-btn both" data-op="sub">
+        <span class="op-icon">A−B</span>
+        <div>Subtract<span class="op-sub">Same size</span></div>
+      </button>
+      <button class="op-btn both" data-op="mul">
+        <span class="op-icon">A·B</span>
+        <div>Multiply<span class="op-sub">A.cols = B.rows</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="det">
+        <span class="op-icon">det</span>
+        <div>Determinant<span class="op-sub">Square A</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="inv">
+        <span class="op-icon">A⁻¹</span>
+        <div>Inverse<span class="op-sub">Det ≠ 0</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="transpose">
+        <span class="op-icon">Aᵀ</span>
+        <div>Transpose<span class="op-sub">Swap rows/cols</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="rank">
+        <span class="op-icon">rank</span>
+        <div>Rank<span class="op-sub">Row echelon</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="trace">
+        <span class="op-icon">tr</span>
+        <div>Trace<span class="op-sub">Sum of diagonal</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="eigen">
+        <span class="op-icon">λ</span>
+        <div>Eigenvalues<span class="op-sub">Real (2×2 to 4×4)</span></div>
+      </button>
+      <button class="op-btn single-a" data-op="power">
+        <span class="op-icon">A²</span>
+        <div>Square<span class="op-sub">A · A</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-header">
+      <div class="result-title">Result · <span class="title-text" id="resultTitle">—</span></div>
+      <div class="result-actions">
+        <button type="button" class="mini-btn copy" id="copyResultBtn">📋 Copy</button>
+        <button type="button" class="mini-btn" id="pushToBtn">⤴ Push to A</button>
+        <button type="button" class="mini-btn" id="pushToBBtn">⤴ Push to B</button>
+      </div>
+    </div>
+    <div class="result-content" id="resultContent">
+      <div class="result-empty">Choose an operation to see the result here.</div>
+    </div>
+  </div>
+
+  <div class="history-panel">
+    <h2>History <button type="button" class="mini-btn" id="clearHistoryBtn">Clear</button></h2>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">No operations yet.</div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const MAX_DIM = 6;
+  const MIN_DIM = 1;
+
+  const state = {
+    A: { rows: 3, cols: 3, data: [] },
+    B: { rows: 3, cols: 3, data: [] },
+    lastResult: null,
+    history: [],
+  };
+
+  const gridA = document.getElementById('gridA');
+  const gridB = document.getElementById('gridB');
+  const dimA = document.getElementById('dimA');
+  const dimB = document.getElementById('dimB');
+  const aRowsEl = document.getElementById('aRows');
+  const aColsEl = document.getElementById('aCols');
+  const bRowsEl = document.getElementById('bRows');
+  const bColsEl = document.getElementById('bCols');
+  const resultPanel = document.getElementById('resultPanel');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultContent = document.getElementById('resultContent');
+  const historyList = document.getElementById('historyList');
+  const toastEl = document.getElementById('toast');
+
+  function toast(msg, type) {
+    toastEl.textContent = msg;
+    toastEl.className = 'show' + (type ? ' ' + type : '');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => { toastEl.className = ''; }, 2000);
+  }
+
+  function makeMatrix(rows, cols) {
+    const m = [];
+    for (let i = 0; i < rows; i++) {
+      const row = [];
+      for (let j = 0; j < cols; j++) row.push(0);
+      m.push(row);
+    }
+    return m;
+  }
+
+  function formatNum(n) {
+    if (n === null || n === undefined) return '';
+    if (!isFinite(n)) return '∞';
+    if (Number.isInteger(n)) return String(n);
+    const r = Math.round(n * 1e6) / 1e6;
+    if (Math.abs(r) < 1e-10) return '0';
+    return String(r);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ============ GRID ============
+  function renderGrid(which) {
+    const m = which === 'A' ? state.A : state.B;
+    const grid = which === 'A' ? gridA : gridB;
+
+    grid.style.gridTemplateColumns = `repeat(${m.cols}, 58px)`;
+    grid.innerHTML = '';
+
+    for (let i = 0; i < m.rows; i++) {
+      for (let j = 0; j < m.cols; j++) {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.inputMode = 'decimal';
+        inp.autocomplete = 'off';
+        inp.spellcheck = false;
+        inp.dataset.i = i;
+        inp.dataset.j = j;
+        inp.dataset.which = which;
+        const v = m.data[i][j];
+        inp.value = (v === 0 || v === undefined || v === null) ? '' : formatNum(v);
+        inp.placeholder = '0';
+
+        inp.addEventListener('input', () => {
+          const raw = inp.value.trim();
+          if (raw === '') {
+            m.data[i][j] = 0;
+            inp.classList.remove('error');
+          } else {
+            const val = parseFloat(raw);
+            if (!isNaN(val)) {
+              m.data[i][j] = val;
+              inp.classList.remove('error');
+            } else {
+              inp.classList.add('error');
+            }
+          }
+        });
+
+        inp.addEventListener('focus', () => inp.select());
+        inp.addEventListener('keydown', (e) => onCellKey(e, inp, i, j, which, grid));
+
+        grid.appendChild(inp);
+      }
+    }
+
+    if (which === 'A') {
+      dimA.textContent = m.rows + '×' + m.cols;
+      aRowsEl.textContent = m.rows;
+      aColsEl.textContent = m.cols;
+    } else {
+      dimB.textContent = m.rows + '×' + m.cols;
+      bRowsEl.textContent = m.rows;
+      bColsEl.textContent = m.cols;
+    }
+
+    updateDimButtons();
+  }
+
+  function onCellKey(e, inp, i, j, which, grid) {
+    const m = which === 'A' ? state.A : state.B;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        if (m.rows < MAX_DIM) changeDim(which, 'rows', 1);
+        return;
+      }
+      const ni = i + 1;
+      if (ni < m.rows) {
+        const next = grid.querySelector(`input[data-i="${ni}"][data-j="${j}"]`);
+        if (next) next.focus();
+      }
+    } else if (e.key === 'ArrowUp') {
+      if (i > 0) {
+        e.preventDefault();
+        const up = grid.querySelector(`input[data-i="${i-1}"][data-j="${j}"]`);
+        if (up) { up.focus(); up.select(); }
+      }
+    } else if (e.key === 'ArrowDown') {
+      if (i < m.rows - 1) {
+        e.preventDefault();
+        const dn = grid.querySelector(`input[data-i="${i+1}"][data-j="${j}"]`);
+        if (dn) { dn.focus(); dn.select(); }
+      }
+    } else if (e.key === 'ArrowLeft') {
+      const selStart = inp.selectionStart;
+      const selEnd = inp.selectionEnd;
+      if (selStart === 0 && selEnd === 0 && j > 0) {
+        e.preventDefault();
+        const lf = grid.querySelector(`input[data-i="${i}"][data-j="${j-1}"]`);
+        if (lf) { lf.focus(); lf.select(); }
+      }
+    } else if (e.key === 'ArrowRight') {
+      const len = inp.value.length;
+      if (inp.selectionStart === len && inp.selectionEnd === len && j < m.cols - 1) {
+        e.preventDefault();
+        const rt = grid.querySelector(`input[data-i="${i}"][data-j="${j+1}"]`);
+        if (rt) { rt.focus(); rt.select(); }
+      }
+    } else if (e.key === 'Backspace' && !inp.value) {
+      // move left on empty backspace
+      if (j > 0) {
+        const lf = grid.querySelector(`input[data-i="${i}"][data-j="${j-1}"]`);
+        if (lf) { lf.focus(); lf.select(); }
+      }
+    }
+  }
+
+  function updateDimButtons() {
+    document.getElementById('aRowsDec').disabled = state.A.rows <= MIN_DIM;
+    document.getElementById('aRowsInc').disabled = state.A.rows >= MAX_DIM;
+    document.getElementById('aColsDec').disabled = state.A.cols <= MIN_DIM;
+    document.getElementById('aColsInc').disabled = state.A.cols >= MAX_DIM;
+    document.getElementById('bRowsDec').disabled = state.B.rows <= MIN_DIM;
+    document.getElementById('bRowsInc').disabled = state.B.rows >= MAX_DIM;
+    document.getElementById('bColsDec').disabled = state.B.cols <= MIN_DIM;
+    document.getElementById('bColsInc').disabled = state.B.cols >= MAX_DIM;
+  }
+
+  function changeDim(which, axis, delta) {
+    const m = which === 'A' ? state.A : state.B;
+    const old = m[axis];
+    const next = old + delta;
+    if (next < MIN_DIM || next > MAX_DIM) return;
+
+    const newRows = axis === 'rows' ? next : m.rows;
+    const newCols = axis === 'cols' ? next : m.cols;
+    const newData = makeMatrix(newRows, newCols);
+
+    for (let i = 0; i < Math.min(m.rows, newRows); i++) {
+      for (let j = 0; j < Math.min(m.cols, newCols); j++) {
+        newData[i][j] = m.data[i][j];
+      }
+    }
+
+    m.rows = newRows;
+    m.cols = newCols;
+    m.data = newData;
+    renderGrid(which);
+  }
+
+  // ============ MATH ============
+  function matAdd(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) {
+      throw new Error('Matrices must have the same dimensions.');
+    }
+    return A.map((row, i) => row.map((v, j) => v + B[i][j]));
+  }
+  function matSub(A, B) {
+    if (A.length !== B.length || A[0].length !== B[0].length) {
+      throw new Error('Matrices must have the same dimensions.');
+    }
+    return A.map((row, i) => row.map((v, j) => v - B[i][j]));
+  }
+  function matMul(A, B) {
+    if (A[0].length !== B.length) {
+      throw new Error(`Cannot multiply: A is ${A.length}×${A[0].length} but B is ${B.length}×${B[0].length}. Need A.cols = B.rows.`);
+    }
+    const C = makeMatrix(A.length, B[0].length);
+    for (let i = 0; i < A.length; i++) {
+      for (let j = 0; j < B[0].length; j++) {
+        let sum = 0;
+        for (let k = 0; k < A[0].length; k++) sum += A[i][k] * B[k][j];
+        C[i][j] = sum;
+      }
+    }
+    return C;
+  }
+  function matTranspose(A) {
+    const C = makeMatrix(A[0].length, A.length);
+    for (let i = 0; i < A.length; i++) {
+      for (let j = 0; j < A[0].length; j++) C[j][i] = A[i][j];
+    }
+    return C;
+  }
+  function matTrace(A) {
+    if (A.length !== A[0].length) throw new Error('Trace requires a square matrix.');
+    let sum = 0;
+    for (let i = 0; i < A.length; i++) sum += A[i][i];
+    return sum;
+  }
+
+  function determinant(A) {
+    const n = A.length;
+    if (n !== A[0].length) throw new Error('Determinant requires a square matrix.');
+    if (n === 1) return A[0][0];
+    if (n === 2) return A[0][0] * A[1][1] - A[0][1] * A[1][0];
+
+    const M = A.map(row => row.slice());
+    let det = 1;
+    let sign = 1;
+    for (let i = 0; i < n; i++) {
+      let maxRow = i;
+      let maxVal = Math.abs(M[i][i]);
+      for (let r = i + 1; r < n; r++) {
+        if (Math.abs(M[r][i]) > maxVal) { maxVal = Math.abs(M[r][i]); maxRow = r; }
+      }
+      if (maxVal < 1e-12) return 0;
+      if (maxRow !== i) { [M[i], M[maxRow]] = [M[maxRow], M[i]]; sign *= -1; }
+      det *= M[i][i];
+      for (let r = i + 1; r < n; r++) {
+        const factor = M[r][i] / M[i][i];
+        for (let c = i; c < n; c++) M[r][c] -= factor * M[i][c];
+      }
+    }
+    return det * sign;
+  }
+
+  function inverse(A) {
+    const n = A.length;
+    if (n !== A[0].length) throw new Error('Inverse requires a square matrix.');
+    const det = determinant(A);
+    if (Math.abs(det) < 1e-12) throw new Error('Matrix is singular (det ≈ 0). Inverse does not exist.');
+
+    const M = A.map((row, i) => {
+      const ext = row.slice();
+      for (let j = 0; j < n; j++) ext.push(i === j ? 1 : 0);
+      return ext;
+    });
+
+    for (let i = 0; i < n; i++) {
+      let maxRow = i;
+      let maxVal = Math.abs(M[i][i]);
+      for (let r = i + 1; r < n; r++) {
+        if (Math.abs(M[r][i]) > maxVal) { maxVal = Math.abs(M[r][i]); maxRow = r; }
+      }
+      if (maxVal < 1e-12) throw new Error('Matrix is singular.');
+      if (maxRow !== i) [M[i], M[maxRow]] = [M[maxRow], M[i]];
+      const piv = M[i][i];
+      for (let c = 0; c < 2 * n; c++) M[i][c] /= piv;
+      for (let r = 0; r < n; r++) {
+        if (r === i) continue;
+        const factor = M[r][i];
+        for (let c = 0; c < 2 * n; c++) M[r][c] -= factor * M[i][c];
+      }
+    }
+    const inv = [];
+    for (let i = 0; i < n; i++) inv.push(M[i].slice(n));
+    return inv;
+  }
+
+  function matRank(A) {
+    const m = A.length;
+    const n = A[0].length;
+    const M = A.map(row => row.slice());
+    let rank = 0, row = 0;
+    const EPS = 1e-10;
+    for (let col = 0; col < n && row < m; col++) {
+      let pivotRow = -1, maxVal = EPS;
+      for (let r = row; r < m; r++) {
+        if (Math.abs(M[r][col]) > maxVal) { maxVal = Math.abs(M[r][col]); pivotRow = r; }
+      }
+      if (pivotRow === -1) continue;
+      [M[row], M[pivotRow]] = [M[pivotRow], M[row]];
+      for (let r = row + 1; r < m; r++) {
+        const factor = M[r][col] / M[row][col];
+        for (let c = col; c < n; c++) M[r][c] -= factor * M[row][c];
+      }
+      row++; rank++;
+    }
+    return rank;
+  }
+
+  function matPow(A, p) {
+    if (A.length !== A[0].length) throw new Error('Power requires a square matrix.');
+    if (p === 0) {
+      const I = makeMatrix(A.length, A.length);
+      for (let i = 0; i < A.length; i++) I[i][i] = 1;
+      return I;
+    }
+    let result = A.map(r => r.slice());
+    for (let k = 1; k < p; k++) result = matMul(result, A);
+    return result;
+  }
+
+  function eigenvalues(A) {
+    const n = A.length;
+    if (n !== A[0].length) throw new Error('Eigenvalues require a square matrix.');
+    if (n === 1) return [A[0][0]];
+    if (n === 2) {
+      const tr = A[0][0] + A[1][1];
+      const det = A[0][0]*A[1][1] - A[0][1]*A[1][0];
+      const disc = tr*tr - 4*det;
+      if (disc < 0) throw new Error('Complex eigenvalues (discriminant < 0). Only real eigenvalues supported.');
+      const s = Math.sqrt(disc);
+      return [(tr + s) / 2, (tr - s) / 2];
+    }
+    const coeffs = charPolyLeVerrier(A);
+    const roots = findRealRoots(coeffs);
+    if (roots.length === 0) throw new Error('No real eigenvalues found.');
+    roots.sort((a, b) => b - a);
+    return roots;
+  }
+
+  function charPolyLeVerrier(A) {
+    const n = A.length;
+    let Mk = A.map(r => r.slice());
+    const pCoeffs = [1];
+    for (let k = 1; k <= n; k++) {
+      const tr = matTrace(Mk);
+      pCoeffs.push(-tr / k);
+      const nextMk = Mk.map((row, i) => row.map((v, j) => v - (i === j ? tr : 0)));
+      Mk = matMul(A, nextMk);
+    }
+    return pCoeffs;
+  }
+
+  function findRealRoots(coeffs) {
+    let start = 0;
+    while (start < coeffs.length - 1 && Math.abs(coeffs[start]) < 1e-14) start++;
+    const c = coeffs.slice(start);
+    const d = c.length - 1;
+    if (d === 0) return [];
+    if (d === 1) return [-c[1] / c[0]];
+    if (d === 2) {
+      const a = c[0], b = c[1], cc = c[2];
+      const disc = b*b - 4*a*cc;
+      if (disc < 0) return [];
+      const s = Math.sqrt(disc);
+      return [(-b + s) / (2*a), (-b - s) / (2*a)];
+    }
+
+    const N = d;
+    const a = c.map(v => v / c[0]);
+    let roots = [];
+    for (let k = 0; k < N; k++) {
+      const angle = 2 * Math.PI * k / N;
+      roots.push({ re: Math.cos(angle), im: Math.sin(angle) });
+    }
+    const evalPoly = (z) => {
+      let re = 1, im = 0;
+      for (let i = 1; i <= N; i++) {
+        const nr = re * z.re - im * z.im + a[i];
+        const ni = re * z.im + im * z.re;
+        re = nr; im = ni;
+      }
+      return { re, im };
+    };
+    const cdiv = (aRe, aIm, bRe, bIm) => {
+      const den = bRe*bRe + bIm*bIm;
+      return { re: (aRe*bRe + aIm*bIm) / den, im: (aIm*bRe - aRe*bIm) / den };
+    };
+    for (let iter = 0; iter < 250; iter++) {
+      let maxDelta = 0;
+      for (let i = 0; i < N; i++) {
+        const zi = roots[i];
+        const pz = evalPoly(zi);
+        let prodRe = 1, prodIm = 0;
+        for (let j = 0; j < N; j++) {
+          if (j === i) continue;
+          const diffRe = zi.re - roots[j].re;
+          const diffIm = zi.im - roots[j].im;
+          const nr = prodRe * diffRe - prodIm * diffIm;
+          const ni = prodRe * diffIm + prodIm * diffRe;
+          prodRe = nr; prodIm = ni;
+        }
+        const delta = cdiv(pz.re, pz.im, prodRe, prodIm);
+        roots[i] = { re: zi.re - delta.re, im: zi.im - delta.im };
+        maxDelta = Math.max(maxDelta, Math.hypot(delta.re, delta.im));
+      }
+      if (maxDelta < 1e-10) break;
+    }
+    const realRoots = [];
+    for (const r of roots) if (Math.abs(r.im) < 1e-6) realRoots.push(r.re);
+    const deduped = [];
+    for (const r of realRoots) {
+      if (!deduped.some(x => Math.abs(x - r) < 1e-6)) deduped.push(r);
+    }
+    return deduped;
+  }
+
+  // ============ OPERATIONS ============
+  function runOperation(op) {
+    try {
+      let result = null;
+      let opName = '';
+      let resultType = 'matrix';
+      const A = state.A.data;
+      const B = state.B.data;
+
+      switch (op) {
+        case 'add': result = matAdd(A, B); opName = 'A + B'; break;
+        case 'sub': result = matSub(A, B); opName = 'A − B'; break;
+        case 'mul': result = matMul(A, B); opName = 'A · B'; break;
+        case 'det': result = determinant(A); opName = 'det(A)'; resultType = 'scalar'; break;
+        case 'inv': result = inverse(A); opName = 'A⁻¹'; break;
+        case 'transpose': result = matTranspose(A); opName = 'Aᵀ'; break;
+        case 'rank': result = matRank(A); opName = 'rank(A)'; resultType = 'scalar'; break;
+        case 'trace': result = matTrace(A); opName = 'tr(A)'; resultType = 'scalar'; break;
+        case 'eigen': result = eigenvalues(A); opName = 'eigenvalues(A)'; resultType = 'vector'; break;
+        case 'power': result = matPow(A, 2); opName = 'A²'; break;
+        default: throw new Error('Unknown op: ' + op);
+      }
+
+      state.lastResult = { type: resultType, value: result, opName };
+      state.history.unshift({ op: opName, type: resultType, value: result, timestamp: Date.now() });
+      if (state.history.length > 30) state.history.pop();
+      renderHistory();
+      renderResult(result, resultType, opName);
+      toast(opName + ' computed', 'success');
+    } catch (e) {
+      renderError(e.message);
+      state.lastResult = null;
+      toast(e.message, 'error');
+    }
+  }
+
+  function renderResult(value, type, opName) {
+    resultPanel.classList.add('has-result');
+    resultTitle.textContent = opName;
+    resultContent.innerHTML = '';
+    if (type === 'scalar') {
+      const div = document.createElement('div');
+      div.className = 'result-scalar';
+      div.innerHTML =
+        '<div class="scalar-label">Scalar Result</div>' +
+        '<div class="scalar-value">' + escapeHtml(formatNum(value)) + '</div>';
+      resultContent.appendChild(div);
+    } else if (type === 'vector') {
+      const div = document.createElement('div');
+      div.className = 'result-scalar';
+      div.innerHTML =
+        '<div class="scalar-label">Eigenvalues (' + value.length + ')</div>' +
+        value.map(v => '<div class="scalar-value">λ = ' + escapeHtml(formatNum(v)) + '</div>').join('');
+      resultContent.appendChild(div);
+    } else {
+      resultContent.appendChild(matrixToTable(value));
+    }
+  }
+
+  function renderError(msg) {
+    resultPanel.classList.remove('has-result');
+    resultTitle.textContent = 'Error';
+    resultContent.innerHTML = '<div class="result-error">⚠ ' + escapeHtml(msg) + '</div>';
+  }
+
+  function matrixToTable(mat) {
+    const wrap = document.createElement('div');
+    wrap.className = 'matrix-display';
+    const table = document.createElement('table');
+    for (let i = 0; i < mat.length; i++) {
+      const tr = document.createElement('tr');
+      for (let j = 0; j < mat[i].length; j++) {
+        const td = document.createElement('td');
+        td.textContent = formatNum(mat[i][j]);
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    }
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function renderHistory() {
+    if (state.history.length === 0) {
+      historyList.innerHTML = '<div class="history-empty">No operations yet.</div>';
+      return;
+    }
+    historyList.innerHTML = '';
+    state.history.forEach((h) => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      let preview = '';
+      if (h.type === 'matrix') preview = h.value.length + '×' + h.value[0].length + ' matrix';
+      else if (h.type === 'scalar') preview = formatNum(h.value);
+      else preview = h.value.length + ' values';
+      div.innerHTML =
+        '<span class="h-op">' + escapeHtml(h.op) + '</span>' +
+        '<span class="h-res">' + escapeHtml(preview) + '</span>';
+      div.addEventListener('click', () => {
+        renderResult(h.value, h.type, h.op);
+        state.lastResult = { type: h.type, value: h.value, opName: h.op };
+        toast('Restored from history');
+      });
+      historyList.appendChild(div);
+    });
+  }
+
+  // ============ FILL ============
+  function fillMatrix(which, mode) {
+    const m = which === 'A' ? state.A : state.B;
+    if (mode === 'identity') {
+      if (m.rows !== m.cols) { toast('Identity requires a square matrix', 'error'); return; }
+      for (let i = 0; i < m.rows; i++)
+        for (let j = 0; j < m.cols; j++)
+          m.data[i][j] = (i === j) ? 1 : 0;
+    } else if (mode === 'zero') {
+      for (let i = 0; i < m.rows; i++)
+        for (let j = 0; j < m.cols; j++)
+          m.data[i][j] = 0;
+    } else if (mode === 'random') {
+      for (let i = 0; i < m.rows; i++)
+        for (let j = 0; j < m.cols; j++)
+          m.data[i][j] = Math.floor(Math.random() * 19) - 9;
+    }
+    const grid = which === 'A' ? gridA : gridB;
+    grid.querySelectorAll('input').forEach(inp => {
+      const i = +inp.dataset.i;
+      const j = +inp.dataset.j;
+      const v = m.data[i][j];
+      inp.value = (v === 0) ? '' : formatNum(v);
+      inp.classList.remove('error');
+    });
+  }
+
+  // ============ COPY / PUSH ============
+  function copyResult() {
+    if (!state.lastResult) { toast('Nothing to copy', 'error'); return; }
+    const { type, value } = state.lastResult;
+    let text = '';
+    if (type === 'matrix') text = value.map(row => row.map(v => formatNum(v)).join('\t')).join('\n');
+    else if (type === 'scalar') text = formatNum(value);
+    else text = value.map(v => formatNum(v)).join(', ');
+    navigator.clipboard.writeText(text).then(
+      () => toast('Copied to clipboard', 'success'),
+      () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast('Copied', 'success'); }
+        catch (e) { toast('Copy failed', 'error'); }
+        document.body.removeChild(ta);
+      }
+    );
+  }
+
+  function pushResultTo(which) {
+    if (!state.lastResult || state.lastResult.type !== 'matrix') {
+      toast('Result is not a matrix', 'error');
+      return;
+    }
+    const target = which === 'A' ? state.A : state.B;
+    const src = state.lastResult.value;
+    target.rows = src.length;
+    target.cols = src[0].length;
+    target.data = src.map(r => r.slice());
+    renderGrid(which);
+    toast('Pushed to matrix ' + which, 'success');
+  }
+
+  // ============ EVENTS ============
+  function setup() {
+    document.getElementById('aRowsInc').addEventListener('click', () => changeDim('A', 'rows', 1));
+    document.getElementById('aRowsDec').addEventListener('click', () => changeDim('A', 'rows', -1));
+    document.getElementById('aColsInc').addEventListener('click', () => changeDim('A', 'cols', 1));
+    document.getElementById('aColsDec').addEventListener('click', () => changeDim('A', 'cols', -1));
+    document.getElementById('bRowsInc').addEventListener('click', () => changeDim('B', 'rows', 1));
+    document.getElementById('bRowsDec').addEventListener('click', () => changeDim('B', 'rows', -1));
+    document.getElementById('bColsInc').addEventListener('click', () => changeDim('B', 'cols', 1));
+    document.getElementById('bColsDec').addEventListener('click', () => changeDim('B', 'cols', -1));
+
+    document.querySelectorAll('[data-fill]').forEach(btn => {
+      btn.addEventListener('click', () => fillMatrix(btn.dataset.fill, btn.dataset.mode));
+    });
+
+    document.querySelectorAll('.op-btn').forEach(btn => {
+      btn.addEventListener('click', () => runOperation(btn.dataset.op));
+    });
+
+    document.getElementById('copyResultBtn').addEventListener('click', copyResult);
+    document.getElementById('pushToBtn').addEventListener('click', () => pushResultTo('A'));
+    document.getElementById('pushToBBtn').addEventListener('click', () => pushResultTo('B'));
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      state.history = [];
+      renderHistory();
+      toast('History cleared');
+    });
+
+    // Initial data
+    state.A.data = [[2, -1, 0], [-1, 2, -1], [0, -1, 2]];
+    state.B.data = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+
+    renderGrid('A');
+    renderGrid('B');
+  }
+
+  setup();
+
+})();
+</script>
+</body>
+</html>

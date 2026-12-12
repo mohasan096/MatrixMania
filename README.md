@@ -1,5 +1,6 @@
 # MatrixMania
-Author - Mohammad Hasan Bin Abedin<br>
+
+Author - **Mohammad Hasan Bin Abedin**
 
 A single-file, dark-mode browser tool for linear algebra computations on two interactive matrices (**A** and **B**), built with vanilla HTML, CSS, and JavaScript without external libraries or backend dependencies[cite: 8].
 
