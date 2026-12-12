@@ -4,7 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Matrix Calculator · Linear Algebra</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e17'/%3E%3Cpath d='M18 14h-6v36h6M46 14h6v36h-6' stroke='%237dd3fc' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='24' r='3' fill='%23a78bfa'/%3E%3Ccircle cx='38' cy='24' r='3' fill='%23f472b6'/%3E%3Ccircle cx='26' cy='40' r='3' fill='%237dd3fc'/%3E%3Ccircle cx='38' cy='40' r='3' fill='%23a78bfa'/%3E%3C/svg%3E">
 <style>
+    .logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.app-logo {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.35));
+}
+@media (max-width: 480px) {
+  .logo-container { gap: 8px; }
+  .app-logo { width: 36px; height: 36px; }
+}
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
@@ -532,7 +549,38 @@
 <body>
 
 <header>
-  <h1>Matrix Calculator</h1>
+  <div class="logo-container">
+    <svg class="app-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc" />
+          <stop offset="50%" stop-color="#a78bfa" />
+          <stop offset="100%" stop-color="#f472b6" />
+        </linearGradient>
+      </defs>
+      <!-- Matrix Brackets -->
+      <path d="M16 12H8V52H16" stroke="url(#logoGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 12H56V52H48" stroke="url(#logoGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Grid Dots / Nodes -->
+      <circle cx="22" cy="20" r="2.5" fill="#7dd3fc"/>
+      <circle cx="32" cy="20" r="2.5" fill="#93c5fd"/>
+      <circle cx="42" cy="20" r="2.5" fill="#a78bfa"/>
+      <circle cx="22" cy="32" r="2.5" fill="#93c5fd"/>
+      <circle cx="32" cy="32" r="3.5" fill="#c084fc"/> <!-- Center focal node -->
+      <circle cx="42" cy="32" r="2.5" fill="#c084fc"/>
+      <circle cx="22" cy="44" r="2.5" fill="#a78bfa"/>
+      <circle cx="32" cy="44" r="2.5" fill="#f472b6"/>
+      <circle cx="42" cy="44" r="2.5" fill="#f472b6"/>
+      <!-- Interconnecting subtle math lines -->
+      <line x1="22" y1="20" x2="42" y2="20" stroke="url(#logoGrad)" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+      <line x1="22" y1="32" x2="42" y2="32" stroke="url(#logoGrad)" stroke-width="1.5" opacity="0.6"/>
+      <line x1="22" y1="44" x2="42" y2="44" stroke="url(#logoGrad)" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+      <line x1="22" y1="20" x2="22" y2="44" stroke="url(#logoGrad)" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+      <line x1="32" y1="20" x2="32" y2="44" stroke="url(#logoGrad)" stroke-width="1.5" opacity="0.6"/>
+      <line x1="42" y1="20" x2="42" y2="44" stroke="url(#logoGrad)" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+    </svg>
+    <h1>Matrix Calculator</h1>
+  </div>
   <div class="subtitle">Linear Algebra · Determinants · Inverses · Eigenvalues</div>
 </header>
 
